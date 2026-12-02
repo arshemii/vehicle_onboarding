@@ -6,7 +6,8 @@
   - Stores SHA for vehicle entry
 - Backend sends claim certificate, CA, private key, and secret to admin
 
-
+Open points: how to transfer the token and cert to vehicle?
+------------------------------------------------------------------------------
 ## A vehicle first provisioning
 - Vehicle sends provisioning request
   - certificate is sent
@@ -22,3 +23,7 @@
   - Provisioning is allowed
   - Provisioning templates start
   - needs completion
+
+------------------------------------------------------------------------------
+
+Note: Use conditional table updates to prevent two provisioning attempts from claiming the same vehicle & Consume the token after successful provisioning, with a controlled retry mechanism for incomplete provisioning.
