@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.vayu.auto/contracts/vehicle-taxonomy.schema.json",
+  "title": "VehicleTaxonomy",
+  "description": "Canonical domain terminology and identifier formats across vehicle onboarding services.",
+  "type": "object",
+  "required": [
+    "brand",
+    "model",
+    "platform",
+    "variant",
+    "market",
+    "production_period",
+    "vehicle_cohort",
+    "manufacturing_batch",
+    "provisioning_group",
+    "vin"
+  ],
+  "properties": {
+    "brand": {
+      "type": "string",
+      "description": "Commercial manufacturer identity.",
+      "examples": ["Vayu"]
+    },
+    "model": {
+      "type": "string",
+      "description": "Commercial vehicle model.",
+      "examples": ["Shemiran"]
+    },
+    "platform": {
+      "type": "string",
+      "pattern": "^PLT-[0-9]{2}$",
+      "description": "Technical vehicle architecture.",
+      "examples": ["PLT-01"]
+    },
+    "variant": {
+      "type": "string",
+      "description": "Specific hardware or commercial configuration.",
+      "examples": ["141 HP"]
+    },
+    "market": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "Target sales market (ISO 3166-1 alpha-2 country code).",
+      "examples": ["IT"]
+    },
+    "production_period": {
+      "type": "string",
+      "pattern": "^[0-9]{4} Q[1-4]$",
+      "description": "Manufacturing time classification.",
+      "examples": ["2026 Q3"]
+    },
+    "vehicle_cohort": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+-[A-Z]{2}-[0-9]{4}Q[1-4]$",
+      "description": "Group of vehicles sharing selected characteristics (Model-Market-Quarter).",
+      "examples": ["Shemiran-IT-2026Q3"]
+    },
+    "manufacturing_batch": {
+      "type": "string",
+      "pattern": "^BATCH-[0-9]{4}$",
+      "description": "Specific manufacturing or registration lot.",
+      "examples": ["BATCH-0001"]
+    },
+    "provisioning_group": {
+      "type": "string",
+      "pattern": "^PG-[0-9]{4}$",
+      "description": "Vehicles authorized to use particular claim credentials.",
+      "examples": ["PG-0001"]
+    },
+    "vin": {
+      "type": "string",
+      "pattern": "^[A-HJ-NPR-Z0-9]{17}$",
+      "description": "Individual physical vehicle identifier (ISO 3779 17-character VIN).",
+      "examples": ["ZVY01SHM926000001"]
+    }
+  },
+  "additionalProperties": false
+}
