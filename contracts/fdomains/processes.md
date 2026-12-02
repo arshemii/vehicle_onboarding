@@ -7,7 +7,7 @@
 - Backend sends claim certificate, CA, private key, and secret to admin
 
 Open points: how to transfer the token and cert to vehicle?
-------------------------------------------------------------------------------
+##
 ## A vehicle first provisioning
 - Vehicle sends provisioning request
   - certificate is sent
