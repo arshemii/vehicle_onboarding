@@ -1,4 +1,4 @@
 # Setup checklist
 ------------------------------------------------
-## Contract:
 - [x] Vehicle template
+- [] Provisioning Groups table attributes - needs edit
