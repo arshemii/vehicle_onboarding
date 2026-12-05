@@ -34,3 +34,9 @@ Note: Use conditional table updates to prevent two provisioning attempts from cl
 - Local service activation -> Should this functionality be enabled inside the vehicle?
 
 The backend should validate that the authenticated identity belongs to the VIN, the presented operational credential is authorized, the vehicle lifecycle status permits service usage, Remote Parking is currently entitled, and any service-specific operating conditions are satisfied.
+
+
+## Provisionings
+- Initial manufacturing provisioning
+- Authorized workshop or equivalent trusted recovery process + temporary credentials
+- Existing authorized identity + new CSR
