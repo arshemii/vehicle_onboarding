@@ -40,3 +40,7 @@ The backend should validate that the authenticated identity belongs to the VIN, 
 - Initial manufacturing provisioning
 - Authorized workshop or equivalent trusted recovery process + temporary credentials
 - Existing authorized identity + new CSR
+
+### History
+- recording every security-sensitive and business-level lifecycle transition
+- 
