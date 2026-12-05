@@ -22,7 +22,13 @@ Open points: how to transfer the token and cert to vehicle?
    - Any conflicting provising?
   - Provisioning is allowed
   - Provisioning templates start
-  - needs completion
+  - needs completion / correction for CSR-based
 
 
 Note: Use conditional table updates to prevent two provisioning attempts from claiming the same vehicle & Consume the token after successful provisioning, with a controlled retry mechanism for incomplete provisioning.
+
+## Authentications
+
+- Connection authorization -> Can this TCU connect to the cloud?
+- Service authorization -> Can this vehicle use this particular service?
+- Local service activation -> Should this functionality be enabled inside the vehicle?
