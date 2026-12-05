@@ -32,3 +32,5 @@ Note: Use conditional table updates to prevent two provisioning attempts from cl
 - Connection authorization -> Can this TCU connect to the cloud?
 - Service authorization -> Can this vehicle use this particular service?
 - Local service activation -> Should this functionality be enabled inside the vehicle?
+
+The backend should validate that the authenticated identity belongs to the VIN, the presented operational credential is authorized, the vehicle lifecycle status permits service usage, Remote Parking is currently entitled, and any service-specific operating conditions are satisfied.
