@@ -1,2 +1,3 @@
 - Admin can add/edit/revoke a provisioning group (default values are available)
 - Admin can change services and service allocations
+- CloudWatch monitoring
