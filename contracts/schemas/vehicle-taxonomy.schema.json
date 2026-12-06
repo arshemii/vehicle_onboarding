@@ -78,8 +78,8 @@
     "vin": {
       "type": "string",
       "pattern": "^[A-HJ-NPR-Z0-9]{17}$",
-      "description": "Individual physical vehicle identifier (ISO 3779 17-character VIN).",
-      "examples": ["ZVY01SHM926000001"]
+      "description": "ISO 3779 17-character Vehicle Identification Number (excludes I, O, Q). Assigned by Manufacturer.",
+      "examples": ["VAY01SHM926000001"]
     }
   },
   "additionalProperties": false
