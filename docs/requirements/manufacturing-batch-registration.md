@@ -2,7 +2,7 @@
 
 Sequence Diagram: Manufacturing Batch Registration
 - [Diagram code](../architecture/manufacturing_batch-registration.sd)
-- [Diagram code](../architecture/manufacturing_batch-registration.png)
+- [Diagram image](../architecture/manufacturing_batch-registration.png)
 
 ## 1. Registration Access
 
