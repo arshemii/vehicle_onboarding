@@ -1,3 +1,20 @@
-### Default adjustable configs
+config_version: "1.0.0"
 
-- Configurable parameters of the whole onboarding process will be defined here
+manufacturing_batch_registration:
+
+  registration:
+    min_vehicles_per_batch: 1
+    max_vehicles_per_batch: 30
+
+  credentials:
+    download_url_validity_seconds: 600
+    batch_package_retention_days: 7
+
+  operation:
+    idempotency_retention_days: 30
+    max_retry_attempts: 3
+    retry_initial_delay_ms: 200
+    retry_max_delay_ms: 2000
+
+  recovery:
+    failed_package_retention_hours: 24
