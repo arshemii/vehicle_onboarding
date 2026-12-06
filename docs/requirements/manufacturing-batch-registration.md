@@ -13,6 +13,10 @@
 **Assumption:**
 - All vehicles in a batch share the same specifications
 
+**Open points:**
+- Allowed platform names 
+
+
 ## 1. Registration Access
 
 ### MBR-L1-001
