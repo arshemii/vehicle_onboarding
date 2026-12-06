@@ -2,9 +2,8 @@
 
 **Architecture & Diagrams:**
 - [Diagram code](../architecture/manufacturing_batch-registration.sd)
-
-![Sequence diagram](../architecture/manufacturing_batch-registration.png)
-![Functional diagram](../architecture/manufacturing_batch-registration_functional.png)
+- [Sequence diagram](../architecture/manufacturing_batch-registration.png)
+- [Functional diagram](../architecture/manufacturing_batch-registration_functional.png)
 
 **Configuration and Contracts:**
 - [Configuration parameters](/config/defaults.yaml)
