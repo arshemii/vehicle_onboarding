@@ -1,10 +1,13 @@
 # Manufacturing Batch Registration — System Requirements
 
-Sequence Diagram: Manufacturing Batch Registration
 - [Diagram code](../architecture/manufacturing_batch-registration.sd)
 - [Sequence diagram image](../architecture/manufacturing_batch-registration.png)
 - [Functional diagram image](../architecture/manufacturing_batch-registration_functional.png)
-
+Configuration and Contracts:
+- [Configuration parameters](../../config/defaults.yaml)
+- [Registration schema](../../contracts/schemas/manufacturing-batch-registration.schema.json)
+- [REST API contract](../../contracts/api/openapi.yaml)
+- 
 ## 1. Registration Access
 
 ### MBR-L1-001
