@@ -1,0 +1,69 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.vayu.auto/contracts/manufacturing-batch-registration.schema.json",
+  "title": "ManufacturingBatchRegistration",
+  "description": "Input data required to register a manufacturing batch.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "brand",
+    "model",
+    "platform",
+    "variant",
+    "market",
+    "production_period",
+    "vins"
+  ],
+  "properties": {
+    "brand": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/brand",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "model": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/model",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "platform": {
+      "$ref": "./identifiers.schema.json#/$defs/PlatformId"
+    },
+    "variant": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/variant",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "market": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/market"
+    },
+    "production_period": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/production_period"
+    },
+    "vins": {
+      "type": "array",
+      "description": "Unique VINs belonging to the manufacturing batch.",
+      "minItems": 1,
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "./identifiers.schema.json#/$defs/Vin"
+      }
+    }
+  },
+  "examples": [
+    {
+      "brand": "Vayu",
+      "model": "Shemiran",
+      "platform": "PLT-01",
+      "variant": "141 HP",
+      "market": "IT",
+      "production_period": "2026 Q3",
+      "vins": [
+        "VAY01SHM926000001",
+        "VAY01SHM926000002",
+        "VAY01SHM926000003"
+      ]
+    }
+  ]
+}
