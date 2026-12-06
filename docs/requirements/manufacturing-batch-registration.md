@@ -1,11 +1,6 @@
 # Manufacturing Batch Registration — System Requirements
 
-## Document Information
-
-- Process ID: PROC-001
-- Sequence Diagram: SD-001
-- Version: 1.0
-- Status: Draft
+## Sequence Diagram: Manufacturing Batch Registration
 
 ## 1. Registration Access
 
