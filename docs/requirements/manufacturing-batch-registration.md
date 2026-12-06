@@ -14,7 +14,9 @@
 - All vehicles in a batch share the same specifications
 
 **Open points:**
-- Allowed platform names 
+- Allowed platform names --> architectural enforcement
+- Allowed market names --> architectural enforcement + country group to country list map
+- TCU part number shall enforce services in service calculation
 
 
 ## 1. Registration Access
