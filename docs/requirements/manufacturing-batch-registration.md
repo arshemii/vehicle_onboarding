@@ -10,6 +10,8 @@
 - [Registration schema](/contracts/schemas/manufacturing-batch-registration.schema.json)
 - [REST API contract](/contracts/api/openapi.yaml)
 
+**Assumption:**
+- All vehicles in a batch share the same specifications
 
 ## 1. Registration Access
 
