@@ -28,14 +28,7 @@
       "examples": ["Shemiran"]
     },
     "platform": {
-      "type": "string",
-      "enum": [
-        "MonoMotive",
-        "AuraMotive",
-        "VegaMotive",
-      ],
-      "description": "Technical vehicle architecture.",
-      "examples": ["MonoMotive"]
+      "$ref": "./identifiers.schema.json#/$defs/PlatformId"
     },
     "variant": {
       "type": "string",
@@ -76,10 +69,7 @@
       "examples": ["PG-000001"]
     },
     "vin": {
-      "type": "string",
-      "pattern": "^[A-HJ-NPR-Z0-9]{17}$",
-      "description": "ISO 3779 17-character Vehicle Identification Number (excludes I, O, Q). Assigned by Manufacturer.",
-      "examples": ["VAY01SHM926000001"]
+      "$ref": "./identifiers.schema.json#/$defs/Vin"
     }
   },
   "additionalProperties": false
