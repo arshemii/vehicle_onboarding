@@ -43,24 +43,13 @@
       "examples": ["MonoMotive"]
     },
     "CountryGroupId": {
-      "type": "string",
-      "enum": [
-        "CG0", "CG1", "CG2", "CG3", "CG4"
-      ],
-      "description": "Target sales market based on defined country groups. Country groupd will be documented and defined",
-      "examples": ["CG3"]
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/market"
     },
     "BatchId": {
-      "type": "string",
-      "pattern": "^BATCH-[0-9]{6}$",
-      "description": "Specific manufacturing or registration lot.",
-      "examples": ["BATCH-000001"]
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/manufacturing_batch"
     },
     "ProvisioningGroupId": {
-      "type": "string",
-      "pattern": "^PG-[0-9]{6}$",
-      "description": "Vehicles authorized to use particular claim credentials.",
-      "examples": ["PG-000001"]
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/provisioning_group"
     },
     "CertificateId": {
       "type": "string",
