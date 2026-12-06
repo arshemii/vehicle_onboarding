@@ -1,0 +1,81 @@
+
+title Manufacturing Batch Registration
+autonumber
+
+actor Fleet Administrator
+participant Cognito
+participant API
+participant Vehicle Registration Manager
+participant Claim Manager
+database ManufacturingRegistry DB
+database Vehicles DB
+database EnrollmentAuthorizations DB
+database Operations DB
+database Protected Credential Packages S3
+actor Manufacturer
+
+Fleet Administrator->Cognito: Authenticate
+Cognito-->Fleet Administrator: Access token
+
+Fleet Administrator->API: POST /batches (JWT, batch data, request ID)
+API->API: Validate JWT and permissions
+API->Vehicle Registration Manager: Register batch
+
+Vehicle Registration Manager->Vehicle Registration Manager: Validate input schema
+Vehicle Registration Manager->Operations DB: Check and conditionally reserve request ID
+Operations DB-->Vehicle Registration Manager: Request status
+
+alt Repeated request
+    Vehicle Registration Manager-->API: Return existing operation status or result
+    API-->Fleet Administrator: Response
+else New valid request
+    Vehicle Registration Manager->Vehicles DB: Check existing VINs
+    Vehicles DB-->Vehicle Registration Manager: Validation result
+
+    alt Duplicate VIN detected
+        Vehicle Registration Manager->Operations DB: Mark operation FAILED
+        Vehicle Registration Manager-->API: Registration rejected
+        API-->Fleet Administrator: Error response
+    else All VINs are new
+        Vehicle Registration Manager->Claim Manager: Resolve provisioning group
+        Claim Manager->ManufacturingRegistry DB: Find eligible group
+        ManufacturingRegistry DB-->Claim Manager: Group search result
+
+        opt No eligible provisioning group
+            Claim Manager->Claim Manager: Create group and claim credentials (SD-002)
+        end
+
+        Claim Manager-->Vehicle Registration Manager: Group ID and credential reference
+
+        loop For each VIN
+            Vehicle Registration Manager->Vehicle Registration Manager: Generate unique enrollment token
+            Vehicle Registration Manager->Vehicle Registration Manager: Calculate SHA-256 hash
+        end
+
+        Vehicle Registration Manager->Protected Credential Packages S3: Stage encrypted manufacturing package
+
+        group Coordinated database transaction
+            Vehicle Registration Manager->ManufacturingRegistry DB: Create batch and conditionally reserve group capacity
+            Vehicle Registration Manager->Vehicles DB: Register vehicles as PENDING
+            Vehicle Registration Manager->EnrollmentAuthorizations DB: Store token hashes and expiration
+            Vehicle Registration Manager->Operations DB: Record completion and audit outbox event
+        end
+
+        alt Registration successful
+            Vehicle Registration Manager->Vehicle Registration Manager: Generate authorized download URL
+            Vehicle Registration Manager-->API: Batch ID and download URL
+            API-->Fleet Administrator: Registration successful
+
+            Fleet Administrator->Protected Credential Packages S3: Download credential package
+            Protected Credential Packages S3-->Fleet Administrator: Encrypted manufacturing package
+            Fleet Administrator->Manufacturer: Secure credential handover
+        else Registration failed
+            Vehicle Registration Manager->Operations DB: Record failure and recovery status
+            Vehicle Registration Manager-->API: Registration unsuccessful
+            API-->Fleet Administrator: Error response
+        end
+    end
+else Invalid or conflicting request
+    Vehicle Registration Manager-->API: Request rejected
+    API-->Fleet Administrator: Error response
+end
