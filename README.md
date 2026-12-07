@@ -40,3 +40,7 @@ The project is aimed to improve my knowledge of connected vehicle systems engine
 - Modular OpanAPI file
 - Requirement checklist
 - What if the enterprise decids to outdate or retire a platform?
+
+## references:
+- https://docs.aws.amazon.com/wellarchitected/latest/connected-mobility-lens/cm-s01-vehicle-and-user-provisioning.html
+- https://docs.aws.amazon.com/guidance/latest/agentic-vehicle-experience-on-aws/reference-partner-integrations.html
