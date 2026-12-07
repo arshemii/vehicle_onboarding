@@ -1,37 +1,18 @@
-# System Identifier Conventions
+# System Identifiers Convention
 
-Canonical specification of all domain, hardware, and cloud identifiers across the vehicle onboarding platform. Machine-readable validation patterns for these identifiers are defined in `contracts/schemas/identifiers.schema.json`.
+This schema (`identifiers.schema.json`) defines the standard ID formats used across all services, hardware modules, and AWS IoT Core. Other schemas reference these rules instead of repeating regex patterns.
 
----
+## Identifier Rules
 
-## 1. Identifier Catalog
-
-| Identifier | Example | Pattern | Assigned By | Mutability | Uniqueness Scope |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **VIN** | `VAY01SHM926000001` | `^[A-HJ-NPR-Z0-9]{17}$` | Manufacturer | Immutable | Global (ISO 3779) |
-| **Thing Name** | `VAY01SHM926000001-TCU` | `^[A-HJ-NPR-Z0-9]{17}-TCU$` | Backend | Immutable | Global per AWS Region |
-| **Operational Client ID** | `VAY01SHM926000001-TCU` | Same as Thing Name | Backend | Immutable | Global per AWS IoT endpoint |
-| **TCU Part Number** | `TCU-10001` | `^TCU-[0-9]{5}$` | Hardware Supplier / OEM | Immutable per hardware revision | Per hardware catalog |
-| **TCU Serial Number** | `SN-00009281` | `^SN-[0-9]{8}$` | Hardware Manufacturer | Immutable on hardware; rebindable on replacement | Global per TCU part number |
-| **Platform ID** | `PLT-01` | `^PLT-[0-9]{2}$` | OEM | Immutable | Global |
-| **Country Group ID** | `CG0` | `^CG[0-9]{1,3}$` | Backend Administrator | Mutable (administrative regrouping) | Global |
-| **Batch ID** | `BATCH-0001` | `^BATCH-[0-9]{4}$` | Backend / Manufacturer | Immutable once closed | Global |
-| **Provisioning Group ID** | `PG-0001` | `^PG-[0-9]{4}$` | Backend | Immutable | Global |
-| **Certificate ID** | `a1b2c3...` (64 hex chars) | `^[a-f0-9]{64}$` | AWS IoT Core | Immutable (replaced via rotation) | Global per AWS Account/Region |
-| **Service ID** | `SRV-0001` | `^SRV-[0-9]{4}$` | Backend Administrator | Immutable | Global |
-
----
-
-## 2. Critical Architectural Rules
-
-### Thing Name & Operational Client ID Binding
-- **Rule:** Operational `clientId` in the MQTT `CONNECT` packet **must** match the AWS IoT `Thing Name` (`<VIN>-TCU`).
-- **Rationale:** Enforcing `clientId == ThingName` allows AWS IoT Core policies to use `${iot:Connection.Thing.ThingName}` policy variables, preventing a compromised vehicle certificate from publishing or subscribing to another vehicle's MQTT topics (`EC-12`).
-
-### Identity Continuity During TCU Replacement (`EC-08` – `EC-11`)
-- **Vehicle-anchored identities (`VIN`, `Thing Name`, `Operational Client ID`):** Tied to the physical chassis. If a faulty TCU is replaced in service, the `Thing Name` remains `<VIN>-TCU`.
-- **Hardware-anchored identities (`TCU Serial Number`, `Certificate ID`):** Tied to the physical ECU/silicon. During reprovisioning, the old `Certificate ID` is set to `REVOKED`, the new TCU's `TCU Serial Number` is bound to the existing `VIN`, and a newly generated `Certificate ID` is attached to `<VIN>-TCU`.
-
-### Claim vs. Operational Identity Separation
-- During initial bootstrap, the TCU connects using a temporary, random claim client ID (e.g., `claim-<VIN>-<nonce>`) authorized by its `Provisioning Group ID` (`PG-0001`) claim certificate.
-- Once Fleet Provisioning completes, the TCU disconnects and reconnects permanently using its `Operational Client ID` (`<VIN>-TCU`) and operational X.509 certificate.
+| Name | Format / Pattern | Example | Assigned By | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `Vin` | `^[A-HJ-NPR-Z0-9]{17}$` | `VAY01SHM926000001` | Manufacturer | 17 uppercase letters and numbers (ISO 3779). Letters `I`, `O`, and `Q` are not allowed. |
+| `ThingName` | `^[A-HJ-NPR-Z0-9]{17}-TCU$` | `VAY01SHM926000001-TCU` | Backend | Vehicle VIN followed by `-TCU`. Used as the AWS IoT Core Thing Name. |
+| `OperationalClientId` | Same as `ThingName` | `VAY01SHM926000001-TCU` | Backend | MQTT Client ID for normal vehicle connections. Must match `ThingName` for AWS IoT policy checks. |
+| `TcuPartNumber` | `^TCU-(BASE\|MID\|HIGH)-[0-9]{5}$` | `TCU-BASE-10001` | Hardware Supplier / OEM | Shows the TCU hardware tier (`BASE`, `MID`, or `HIGH`) and a 5-digit part code. |
+| `TcuSerialNumber` | `^SN-[0-9]{8}$` | `SN-00009281` | Hardware Manufacturer | Physical serial number flashed on the TCU (`SN-` + 8 digits). |
+| `PlatformId` | `MonoMotive`, `AuraMotive`, `VegaMotive` | `MonoMotive` | OEM | Fixed list of supported vehicle architectures. |
+| `CountryGroupId` | `CG0` to `CG4` | `CG3` | Backend Admin | Reuses `market` from `vehicle-taxonomy.schema.json`. |
+| `BatchId` | `^BATCH-[0-9]{6}$` | `BATCH-000001` | Backend / Manufacturer | Reuses `manufacturing_batch` from `vehicle-taxonomy.schema.json`. |
+| `ProvisioningGroupId` | `^PG-[0-9]{6}$` | `PG-000001` | Backend | Reuses `provisioning_group` from `vehicle-taxonomy.schema.json`. |
+| `CertificateId` | `^[a-f0-9]{64}$` | `e3b0c442...52b855` | AWS IoT Core | 64-character lowercase hex ID of the X.509 certificate. |
