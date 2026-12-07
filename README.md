@@ -12,7 +12,7 @@ The project is aimed to improve my knowledge of connected vehicle systems engine
 - Prepare the system for AWS deployment using IaC, while performing development and testing locally as much as possible
 
 ## Current Status
-- [x] All processes needed for onboarding [proces checklist](docs/process/process_ckl.md)
+- [x] All processes needed for onboarding [proces checklist](docs/process_definition.md)
 - [x] General architecture of the whole system
 
 **Process completion:**
