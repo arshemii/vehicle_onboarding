@@ -4,3 +4,4 @@
 - TCU part number shall enforce services in service calculation
 - Modular OpanAPI file
 - Requirement checklist
+- What if the enterprise decids to outdate or retire a platform?
