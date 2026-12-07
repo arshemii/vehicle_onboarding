@@ -14,6 +14,10 @@ The project is aimed to improve my knowledge of connected vehicle systems engine
 ## Current Status
 - [x] All processes needed for onboarding [proces checklist](docs/process_definition.md)
 - [x] General architecture of the whole system
+- [ ] Conventions:
+      - [x] [Identifiers](contracts/conventiones/identifiers.md)
+      - [X] [Vehicle taxonomy](contracts/conventiones/vehicle-taxonomy.md)
+      - [x] [Vehicle registeration template](contracts/conventiones/manufacturing-batch-registration.md)
 
 **Process completion:**
 - [x] 1. Vehicle Registration
