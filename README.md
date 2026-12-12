@@ -34,12 +34,17 @@ The project is aimed to improve my knowledge of connected vehicle systems engine
 - [ ] 12. Security and Failure Recovery
 
 **Open points:**
+**Open points:**
 - Allowed platform names in schema --> architectural enforcement
 - Allowed market names in schema --> architectural enforcement + country group to country list map
 - TCU part number shall enforce services in service calculation
-- Modular OpanAPI file
+- Modular OpanAPI file + openAPI version + post for registeration [important]
+- Use of operation ID for API logic
 - Requirement checklist
 - What if the enterprise decids to outdate or retire a platform?
+- Time limit on API calls for batch registeration
+- Consistency between schemas with reference
+- 
 
 ## references:
 - https://docs.aws.amazon.com/wellarchitected/latest/connected-mobility-lens/cm-s01-vehicle-and-user-provisioning.html
