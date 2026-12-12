@@ -32,17 +32,15 @@
     },
     "variant": {
       "type": "string",
-      "pattern": "^[1-9][0-9]{1,3} HP$",
+      "pattern": "^[1-9][0-9]{1,3} HP (AUTO|MANUAL|CVT) (ICE|MHEV|HEV|PHEV|BEV)$",
       "description": "Specific power.",
-      "examples": ["141 HP"]
+      "examples":[
+        "141 HP AUTO PHEV",
+        "150 HP MANUAL ICE"
+      ]
     },
     "market": {
-      "type": "string",
-      "enum": [
-        "CG0", "CG1", "CG2", "CG3", "CG4"
-      ],
-      "description": "Target sales market based on defined country groups. Country groupd will be documented and defined",
-      "examples": ["CG3"]
+      "$ref": "./identifiers.schema.json#/$defs/CountryGroupId"
     },
     "production_period": {
       "type": "string",
@@ -57,16 +55,10 @@
       "examples": ["Shemiran-CG4-2026Q3"]
     },
     "manufacturing_batch": {
-      "type": "string",
-      "pattern": "^BATCH-[0-9]{6}$",
-      "description": "Specific manufacturing or registration lot.",
-      "examples": ["BATCH-000001"]
+      "$ref": "./identifiers.schema.json#/$defs/BatchId"
     },
     "provisioning_group": {
-      "type": "string",
-      "pattern": "^PG-[0-9]{6}$",
-      "description": "Vehicles authorized to use particular claim credentials.",
-      "examples": ["PG-000001"]
+      "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
     },
     "vin": {
       "$ref": "./identifiers.schema.json#/$defs/Vin"

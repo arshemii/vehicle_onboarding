@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.vayu.auto/contracts/vehicle-record.schema.json",
+  "title": "VehicleRecord",
+  "description": "What information must exist for a registered vehicle, focusing on its table.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "vin",
+    "brand",
+    "model",
+    "platform",
+    "variant",
+    "market",
+    "production_period",
+    "vehicle_cohort",
+    "BatchId",
+    "provisioning_group",
+    "provisioning_status"
+  ],
+  "properties": {
+    "vin": {
+      "$ref": "./identifiers.schema.json#/$defs/Vin"
+    },
+    "brand": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/brand"
+    },
+    "model": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/model"
+    },
+    "platform": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/platform"
+    },
+    "variant": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/variant"
+    },
+    "market": {
+      "$ref": "./identifiers.schema.json#/$defs/CountryGroupId"
+    },
+    "production_period": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/production_period"
+    },
+    "vehicle_cohort": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/vehicle_cohort"
+    },
+    "BatchId": {
+      "$ref": "./identifiers.schema.json#/$defs/BatchId"
+    },
+    "provisioning_group": {
+      "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
+    },
+    "provisioning_status": {
+      "$ref": "./identifiers.schema.json#/$defs/lifecycle_status"
+    }
+  },
+  "oneOf": [
+    {
+        "if": {
+            "properties": {"lifecycle_status": {"enum": ["ACTIVE", "SUSPENDED"]}},
+            "required": ["lifecycle_status"]
+        },
+        "then": {
+            "required":[
+                "ThingName",
+                "OperationalClientId",
+                "TcuPartNumber",
+                "TcuSerialNumber",
+                "CertificateId"
+            ]
+        }
+    },
+    {
+        "if": {
+            "properties": {"lifecycle_status": {"const": "REVOKED"}},
+            "required": ["lifecycle_status"]
+        },
+        "then": {
+            "required":[
+                "ThingName",
+                "OperationalClientId",
+                "TcuPartNumber",
+                "TcuSerialNumber"
+            ]
+        }
+    }
+  ] 
+}

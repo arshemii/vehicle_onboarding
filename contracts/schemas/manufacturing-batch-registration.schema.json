@@ -35,7 +35,7 @@
       "maxLength": 64
     },
     "market": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/market"
+      "$ref": "./identifiers.schema.json#/$defs/CountryGroupId"
     },
     "production_period": {
       "$ref": "./vehicle-taxonomy.schema.json#/properties/production_period"

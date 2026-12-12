@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.vayu.auto/contracts/regis-op-record.schema.json",
+  "title": "RegistrationOperationRecord",
+  "description": "Stores registration records to track each VIN registration in a batch in case of any failure or rollback.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "batch_id",
+    "VINs",
+    "operation_status"
+  ],
+  "properties": {
+    "batch_id": {
+      "$ref": "./identifiers.schema.json#/$defs/BatchId"
+    },
+    "VINs": {
+      "type": "object",
+      "description": "Map of each VIN in the batch to its individual registration state.",
+      "minProperties": 1,
+      "maxProperties": 30,
+      "propertyNames": {
+        "$ref": "./identifiers.schema.json#/$defs/Vin"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/VinRegistrationRecord"
+      }
+    },
+    "operation_status": {
+      "type": "string",
+      "enum": ["PENDING", "COMPLETED", "PROGRESSING", "FAILED"],
+      "description": "Overall status of the registration operation for this batch."
+    }
+  },
+  "$defs": {
+    "VinRegistrationRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "attempts"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "REGISTERED", "FAILED"],
+          "description": "Registration state of this specific VIN."
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of registration attempts made for this VIN."
+        },
+        "registered_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when this VIN was successfully registered."
+        },
+        "last_error": {
+          "type": "string",
+          "description": "Failure reason from the most recent attempt, useful for debugging retries."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "REGISTERED" } },
+            "required": ["status"]
+          },
+          "then": {
+            "required": ["registered_at"]
+          }
+        }
+      ]
+    }
+  }
+}

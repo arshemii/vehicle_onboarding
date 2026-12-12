@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.vayu.auto/contracts/manufacturing-batch.schema.json",
+  "title": "ManufacturingBatch",
+  "description": "Information about a manufacturing batch.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "brand",
+    "model",
+    "platform",
+    "variant",
+    "market",
+    "production_period",
+    "vins",
+    "batch_id",
+    "provisioning_group",
+    "CertificateId"
+  ],
+  "properties": {
+    "brand": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/brand"
+    },
+    "model": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/model"
+    },
+    "platform": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/platform"
+    },
+    "variant": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/variant"
+    },
+    "market": {
+      "$ref": "./identifiers.schema.json#/$defs/CountryGroupId"
+    },
+    "production_period": {
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/production_period"
+    },
+    "vins": {
+      "$ref": "./manufacturing-batch-registration.schema.json#/properties/vins"
+    },
+    "batch_id": {
+      "$ref": "./identifiers.schema.json#/$defs/BatchId"
+    },
+    "provisioning_group": {
+      "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
+    },
+    "CertificateId": {
+      "$ref": "./identifiers.schema.json#/$defs/CertificateId"
+    }
+  }
+}
