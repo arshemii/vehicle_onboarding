@@ -56,7 +56,7 @@ else New valid request
 
         group Coordinated database transaction
             Vehicle Registration Manager->ManufacturingRegistry DB: Create batch and conditionally reserve group capacity
-            Vehicle Registration Manager->Vehicles DB: Register vehicles as PENDING
+            Vehicle Registration Manager->Vehicles DB: Conditionally create vehicle records as PENDING
             Vehicle Registration Manager->EnrollmentAuthorizations DB: Store token hashes and expiration
             Vehicle Registration Manager->Operations DB: Record completion and audit outbox event
         end

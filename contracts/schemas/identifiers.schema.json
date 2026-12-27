@@ -96,6 +96,22 @@
       "format": "uuid",
       "description": "UUID of the admin user who performed the action.",
       "examples": ["123e4567-e89b-12d3-a456-426614174000"]
+    },
+    "RegistrationErrorCode": {
+      "type": "string",
+      "description": "To make openAPI errors consistent with registration operation schema",
+      "enum": [
+        "INVALID_REQUEST",
+        "INVALID_VIN",
+        "DUPLICATE_VIN",
+        "BATCH_LIMIT_EXCEEDED",
+        "INVALID_VEHICLE_CONFIGURATION",
+        "IDEMPOTENCY_CONFLICT",
+        "PROVISIONING_GROUP_UNAVAILABLE",
+        "CREDENTIAL_PACKAGE_ERROR",
+        "REGISTRATION_FAILED",
+        "TEMPORARY_UNAVAILABLE"
+      ]
     }
   }
 }

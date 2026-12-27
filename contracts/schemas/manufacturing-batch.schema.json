@@ -14,7 +14,9 @@
     "production_period",
     "vins",
     "batch_id",
-    "provisioning_group",
+    "provisioning_group_id",
+    "credential_package_key",
+    "credential_package_expires_at",
     "registered_at",
     "registered_by"
   ],
@@ -43,8 +45,17 @@
     "batch_id": {
       "$ref": "./identifiers.schema.json#/$defs/BatchId"
     },
-    "provisioning_group": {
+    "provisioning_group_id": {
       "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
+    },
+    "credential_package_key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Object key of the protected manufacturing credential package in S3."
+    },
+    "credential_package_expires_at": {
+      "type": "string",
+      "format": "date-time"
     },
     "registered_at": {
       "type": "string",

@@ -36,9 +36,7 @@
       "description": "SHA-256 hash of the normalized registration request."
     },
     "actor_id": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Stable identity of the authenticated administrator."
+      "$ref": "./identifiers.schema.json#/$defs/admin_uuid"
     },
     "operation_type": {
       "const": "BATCH_REGISTRATION"
@@ -80,12 +78,27 @@
       "description": "Timestamp when the operation reached a terminal state."
     },
     "error_code": {
+      "$ref": "./identifiers.schema.json#/$defs/RegistrationErrorCode"
+    },
+    "staged_package_key": {
       "type": "string",
       "minLength": 1,
-      "description": "Terminal failure reason."
+      "description": "Reference to the staged credential package used for recovery and cleanup."
     }
   },
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation_status": {
+            "const": "RECOVERING"
+          }
+        }
+      },
+      "then": {
+        "required": ["staged_package_key"]
+      }
+    },
     {
       "if": {
         "properties": {
@@ -98,6 +111,7 @@
         "required": [
           "batch_id",
           "provisioning_group_id",
+          "staged_package_key",
           "completed_at"
         ]
       }
@@ -115,6 +129,34 @@
           "error_code",
           "completed_at"
         ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation_status": {
+            "const": "COMPLETED"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": ["error_code"]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation_status": {
+            "enum": ["PROCESSING", "RECOVERING"]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": ["completed_at"]
+        }
       }
     }
   ]

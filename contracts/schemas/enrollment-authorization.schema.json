@@ -8,7 +8,7 @@
   "required": [
     "vin",
     "authorization_id",
-    "provisioning_group",
+    "provisioning_group_id",
     "authorization_type",
     "authorization_status",
     "token_hash",
@@ -25,7 +25,7 @@
       "description": "UUID of the enrollment authorization record.",
       "examples": ["123e4567-e89b-12d3-a456-426614174000"]
     },
-    "provisioning_group": {
+    "provisioning_group_id": {
       "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
     },
     "authorization_type": {

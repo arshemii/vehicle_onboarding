@@ -14,9 +14,9 @@
     "market",
     "production_period",
     "vehicle_cohort",
-    "BatchId",
-    "provisioning_group",
-    "VehicleLifecycleStatus"
+    "batch_id",
+    "provisioning_group_id",
+    "lifecycle_status"
   ],
   "properties": {
     "vin": {
@@ -43,13 +43,13 @@
     "vehicle_cohort": {
       "$ref": "./vehicle-taxonomy.schema.json#/properties/vehicle_cohort"
     },
-    "BatchId": {
+    "batch_id": {
       "$ref": "./identifiers.schema.json#/$defs/BatchId"
     },
-    "provisioning_group": {
+    "provisioning_group_id": {
       "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
     },
-    "VehicleLifecycleStatus": {
+    "lifecycle_status": {
       "$ref": "./identifiers.schema.json#/$defs/VehicleLifecycleStatus"
     },
     "thing_name": {
@@ -76,11 +76,11 @@
     {
       "if": {
         "properties": {
-          "VehicleLifecycleStatus": {
+          "lifecycle_status": {
             "enum": ["ACTIVE", "SUSPENDED"]
           }
         },
-        "required": ["VehicleLifecycleStatus"]
+        "required": ["lifecycle_status"]
       },
       "then": {
         "required": [

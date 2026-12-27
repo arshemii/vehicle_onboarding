@@ -12,13 +12,14 @@
     "market",
     "production_period",
     "vehicle_cohort",
-    "manufacturing_batch",
-    "provisioning_group",
+    "batch_id",
+    "provisioning_group_id",
     "vin"
   ],
   "properties": {
     "brand": {
       "type": "string",
+      "pattern": "^[A-Za-z0-9]{1,64}$",
       "minLength": 1,
       "maxLength": 64,
       "description": "Commercial manufacturer identity.",
@@ -26,6 +27,7 @@
     },
     "model": {
       "type": "string",
+      "pattern": "^[A-Za-z0-9]{1,64}$",
       "minLength": 1,
       "maxLength": 64,
       "description": "Commercial vehicle model.",
@@ -60,10 +62,10 @@
       "description": "Group of vehicles sharing selected characteristics (Brand-Model-Market-Quarter).",
       "examples": ["Vayu-Shemiran-CG4-2026Q3"]
     },
-    "manufacturing_batch": {
+    "batch_id": {
       "$ref": "./identifiers.schema.json#/$defs/BatchId"
     },
-    "provisioning_group": {
+    "provisioning_group_id": {
       "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
     },
     "vin": {
