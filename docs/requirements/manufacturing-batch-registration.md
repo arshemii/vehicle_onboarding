@@ -12,6 +12,11 @@
 
 **Assumption:**
 - All vehicles in a batch share the same specifications
+- country groups repository cannot be modified (dedicated API will be used)
+- Different manufacturing bacthes can belong to a single prov. group
+- Each provisioning group has a dedicated claim certificate
+- we will use only country group. no country code
+- Admin UUID considered emental use of UUID in AWS / it is not included in batch registeration schema
 
 **Labels:**
 - CinD:  Covered in design

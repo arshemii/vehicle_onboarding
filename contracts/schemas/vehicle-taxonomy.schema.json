@@ -19,11 +19,15 @@
   "properties": {
     "brand": {
       "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
       "description": "Commercial manufacturer identity.",
       "examples": ["Vayu"]
     },
     "model": {
       "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
       "description": "Commercial vehicle model.",
       "examples": ["Shemiran"]
     },
@@ -32,8 +36,10 @@
     },
     "variant": {
       "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
       "pattern": "^[1-9][0-9]{1,3} HP (AUTO|MANUAL|CVT) (ICE|MHEV|HEV|PHEV|BEV)$",
-      "description": "Specific power.",
+      "description": "Vehicle powertrain configuration.",
       "examples":[
         "141 HP AUTO PHEV",
         "150 HP MANUAL ICE"
@@ -50,9 +56,9 @@
     },
     "vehicle_cohort": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9]+-CG[0-4]-[0-9]{4}Q[1-4]$",
-      "description": "Group of vehicles sharing selected characteristics (Model-Market-Quarter).",
-      "examples": ["Shemiran-CG4-2026Q3"]
+      "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9]+-CG[0-4]-[0-9]{4}Q[1-4]$",
+      "description": "Group of vehicles sharing selected characteristics (Brand-Model-Market-Quarter).",
+      "examples": ["Vayu-Shemiran-CG4-2026Q3"]
     },
     "manufacturing_batch": {
       "$ref": "./identifiers.schema.json#/$defs/BatchId"

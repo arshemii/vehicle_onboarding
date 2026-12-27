@@ -15,7 +15,8 @@
     "vins",
     "batch_id",
     "provisioning_group",
-    "CertificateId"
+    "registered_at",
+    "registered_by"
   ],
   "properties": {
     "brand": {
@@ -45,8 +46,12 @@
     "provisioning_group": {
       "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
     },
-    "CertificateId": {
-      "$ref": "./identifiers.schema.json#/$defs/CertificateId"
+    "registered_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "registered_by": {
+      "$ref": "./identifiers.schema.json#/$defs/admin_uuid"
     }
   }
 }

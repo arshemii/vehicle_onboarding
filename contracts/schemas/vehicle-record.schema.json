@@ -16,7 +16,7 @@
     "vehicle_cohort",
     "BatchId",
     "provisioning_group",
-    "provisioning_status"
+    "VehicleLifecycleStatus"
   ],
   "properties": {
     "vin": {
@@ -49,39 +49,48 @@
     "provisioning_group": {
       "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
     },
-    "provisioning_status": {
-      "$ref": "./identifiers.schema.json#/$defs/lifecycle_status"
+    "VehicleLifecycleStatus": {
+      "$ref": "./identifiers.schema.json#/$defs/VehicleLifecycleStatus"
+    },
+    "thing_name": {
+      "$ref": "./identifiers.schema.json#/$defs/ThingName"
+    },
+    "operational_client_id": {
+      "$ref": "./identifiers.schema.json#/$defs/OperationalClientId"
+    },
+    "tcu_part_number": {
+      "$ref": "./identifiers.schema.json#/$defs/TcuPartNumber"
+    },
+    "tcu_serial_number": {
+      "$ref": "./identifiers.schema.json#/$defs/TcuSerialNumber"
+    },
+    "certificate_id": {
+      "$ref": "./identifiers.schema.json#/$defs/CertificateId"
+    },
+    "registered_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
-  "oneOf": [
+  "allOf": [
     {
-        "if": {
-            "properties": {"lifecycle_status": {"enum": ["ACTIVE", "SUSPENDED"]}},
-            "required": ["lifecycle_status"]
+      "if": {
+        "properties": {
+          "VehicleLifecycleStatus": {
+            "enum": ["ACTIVE", "SUSPENDED"]
+          }
         },
-        "then": {
-            "required":[
-                "ThingName",
-                "OperationalClientId",
-                "TcuPartNumber",
-                "TcuSerialNumber",
-                "CertificateId"
-            ]
-        }
-    },
-    {
-        "if": {
-            "properties": {"lifecycle_status": {"const": "REVOKED"}},
-            "required": ["lifecycle_status"]
-        },
-        "then": {
-            "required":[
-                "ThingName",
-                "OperationalClientId",
-                "TcuPartNumber",
-                "TcuSerialNumber"
-            ]
-        }
+        "required": ["VehicleLifecycleStatus"]
+      },
+      "then": {
+        "required": [
+          "thing_name",
+          "operational_client_id",
+          "tcu_part_number",
+          "tcu_serial_number",
+          "certificate_id"
+        ]
+      }
     }
-  ] 
+  ]
 }

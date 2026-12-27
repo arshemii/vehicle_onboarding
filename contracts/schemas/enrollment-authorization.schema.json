@@ -7,58 +7,71 @@
   "additionalProperties": false,
   "required": [
     "vin",
-    "brand",
-    "model",
-    "platform",
-    "variant",
-    "market",
-    "production_period",
-    "vehicle_cohort",
-    "BatchId",
+    "authorization_id",
     "provisioning_group",
-    "provisioning_status",
-    "CertificateId",
-    "EnrollmentSecretId"
+    "authorization_type",
+    "authorization_status",
+    "token_hash",
+    "created_at",
+    "expires_at"
   ],
   "properties": {
     "vin": {
       "$ref": "./identifiers.schema.json#/$defs/Vin"
     },
-    "brand": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/brand"
-    },
-    "model": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/model"
-    },
-    "platform": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/platform"
-    },
-    "variant": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/variant"
-    },
-    "market": {
-      "$ref": "./identifiers.schema.json#/$defs/CountryGroupId"
-    },
-    "production_period": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/production_period"
-    },
-    "vehicle_cohort": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/vehicle_cohort"
-    },
-    "BatchId": {
-      "$ref": "./identifiers.schema.json#/$defs/BatchId"
+    "authorization_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID of the enrollment authorization record.",
+      "examples": ["123e4567-e89b-12d3-a456-426614174000"]
     },
     "provisioning_group": {
       "$ref": "./identifiers.schema.json#/$defs/ProvisioningGroupId"
     },
-    "provisioning_status": {
-      "$ref": "./identifiers.schema.json#/$defs/lifecycle_status"
+    "authorization_type": {
+      "type": "string",
+      "enum": [
+        "INITIAL",
+        "RECOVERY"],
+      "description": "Type of enrollment authorization.",
+      "examples": ["INITIAL"]
     },
-    "CertificateId": {
-      "$ref": "./identifiers.schema.json#/$defs/CertificateId"
+    "authorization_status": {
+      "type": "string",
+      "enum": [
+        "AVAILABLE",
+        "RESERVED",
+        "CONSUMED",
+        "EXPIRED",
+        "CANCELLED"
+      ],
+      "description": "Status of the enrollment authorization.",
+      "examples": ["AVAILABLE"]
     },
-    "EnrollmentSecretId": {
+    "token_hash": {
         "$ref": "./identifiers.schema.json#/$defs/Sha256HexHash"
+    },
+    "created_at": {
+        "type": "string",
+        "format": "date-time"
+    },
+    "expires_at": {
+        "type": "string",
+        "format": "date-time"
+    },
+    "consumed_at": {
+      "type": "string",
+      "format": "date-time"
     }
+  },
+  "if": {
+    "properties": {
+      "authorization_status": {
+        "const": "CONSUMED"
+      }
+    }
+  },
+  "then": {
+    "required": ["consumed_at"]
   }
 }

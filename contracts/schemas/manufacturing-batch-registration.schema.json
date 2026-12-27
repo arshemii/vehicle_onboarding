@@ -17,22 +17,16 @@
   ],
   "properties": {
     "brand": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/brand",
-      "minLength": 1,
-      "maxLength": 64
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/brand"
     },
     "model": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/model",
-      "minLength": 1,
-      "maxLength": 64
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/model"
     },
     "platform": {
       "$ref": "./identifiers.schema.json#/$defs/PlatformId"
     },
     "variant": {
-      "$ref": "./vehicle-taxonomy.schema.json#/properties/variant",
-      "minLength": 1,
-      "maxLength": 64
+      "$ref": "./vehicle-taxonomy.schema.json#/properties/variant"
     },
     "market": {
       "$ref": "./identifiers.schema.json#/$defs/CountryGroupId"
@@ -56,7 +50,7 @@
       "brand": "Vayu",
       "model": "Shemiran",
       "platform": "AuraMotive",
-      "variant": "141 HP",
+      "variant": "141 HP AUTO PHEV",
       "market": "CG2",
       "production_period": "2026 Q3",
       "vins": [

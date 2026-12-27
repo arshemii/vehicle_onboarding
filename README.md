@@ -39,16 +39,21 @@ The project is aimed to improve my knowledge of connected vehicle systems engine
 | --- | --- | --- |
 | 1 | Enforce platform to architecture | |
 | 2 | Enforce market name and country group | |
-| 3 | Mapping country groups to country names | |
+| 3 | Mapping country groups to country names | No necessary - next scope |
 | 4 | Enforce service entitlement to use TCU part number pattern | |
 | 5 | Divide API documentation in OpenAPI | |
 | 6 | OpenAPI version Decision | 3.1 approved |
 | 7 | Use of operation ID in API documentation for API logics | |
 | 8 | Requirement checklist | |
-| 9 | What if the enterprise decides to outdate or retire a platform or country? | |
+| 9 | What if the enterprise decides to outdate or retire a platform or country? APIs | |
 | 10 | Time limit on API calls for batch registration | |
 | 11 | Consistency between schemas with reference | done |
 | 11 | What is the recovery if the batch registeration fails? | |
+| 12 | Should I allow admins to add/edit country groups? with API | |
+| 13 | Seperation of vehicle and certificate lifecylce | |
+| 14 | Should I use custom UUID or ops ID? | |
+| 15 | Define all the roles to interacts with backend | |
+
 
 
 ## references:

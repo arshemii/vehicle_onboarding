@@ -1,0 +1,21 @@
+# Python virtual environment and bytecode
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local environment settings and AWS files
+.env
+.env.*
+!.env.example
+.aws/
+.aws-sam/
+
+# macOS metadata
+.DS_Store
