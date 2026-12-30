@@ -1,4 +1,3 @@
-
 title Manufacturing Batch Registration
 autonumber
 
@@ -7,75 +6,229 @@ participant Cognito
 participant API
 participant Vehicle Registration Manager
 participant Claim Manager
+participant DynamoDB Transaction
 database ManufacturingRegistry DB
 database Vehicles DB
 database EnrollmentAuthorizations DB
 database Operations DB
 database Protected Credential Packages S3
+participant Audit Event Recorder
 actor Manufacturer
 
 Fleet Administrator->Cognito: Authenticate
 Cognito-->Fleet Administrator: Access token
 
-Fleet Administrator->API: POST /batches (JWT, batch data, request ID)
-API->API: Validate JWT and permissions
-API->Vehicle Registration Manager: Register batch
+Fleet Administrator->API: POST /batches (JWT, batch data, Idempotency-Key)
+API->API: Validate JWT and registration permissions
 
-Vehicle Registration Manager->Vehicle Registration Manager: Validate input schema
-Vehicle Registration Manager->Operations DB: Check and conditionally reserve request ID
-Operations DB-->Vehicle Registration Manager: Request status
+alt Invalid authentication or insufficient permissions
 
-alt Repeated request
-    Vehicle Registration Manager-->API: Return existing operation status or result
-    API-->Fleet Administrator: Response
-else New valid request
-    Vehicle Registration Manager->Vehicles DB: Check existing VINs
-    Vehicles DB-->Vehicle Registration Manager: Validation result
+    API->Audit Event Recorder: Record rejected request
+    API-->Fleet Administrator: 401 or 403
 
-    alt Duplicate VIN detected
-        Vehicle Registration Manager->Operations DB: Mark operation FAILED
-        Vehicle Registration Manager-->API: Registration rejected
-        API-->Fleet Administrator: Error response
-    else All VINs are new
-        Vehicle Registration Manager->Claim Manager: Resolve provisioning group
-        Claim Manager->ManufacturingRegistry DB: Find eligible group
-        ManufacturingRegistry DB-->Claim Manager: Group search result
+else Authorized administrator
 
-        opt No eligible provisioning group
-            Claim Manager->Claim Manager: Create group and claim credentials (SD-002)
-        end
+    API->Vehicle Registration Manager: Register batch with authenticated administrator UUID
+    Vehicle Registration Manager->Vehicle Registration Manager: Validate request schema, idempotency key and configured batch limits
 
-        Claim Manager-->Vehicle Registration Manager: Group ID and credential reference
+    alt Invalid request
 
-        loop For each VIN
-            Vehicle Registration Manager->Vehicle Registration Manager: Generate unique enrollment token
-            Vehicle Registration Manager->Vehicle Registration Manager: Calculate SHA-256 hash
-        end
+        Vehicle Registration Manager->Audit Event Recorder: Record rejected request
+        Vehicle Registration Manager-->API: Validation error
+        API-->Fleet Administrator: 400 Bad Request
 
-        Vehicle Registration Manager->Protected Credential Packages S3: Stage encrypted manufacturing package
+    else Valid request
 
-        group Coordinated database transaction
-            Vehicle Registration Manager->ManufacturingRegistry DB: Create batch and conditionally reserve group capacity
-            Vehicle Registration Manager->Vehicles DB: Conditionally create vehicle records as PENDING
-            Vehicle Registration Manager->EnrollmentAuthorizations DB: Store token hashes and expiration
-            Vehicle Registration Manager->Operations DB: Record completion and audit outbox event
-        end
+        Vehicle Registration Manager->Vehicle Registration Manager: Normalize request and calculate SHA-256 request hash
+        Vehicle Registration Manager->Operations DB: Conditionally reserve request ID with actor ID, request hash, payload and operation ID
+        Operations DB-->Vehicle Registration Manager: Reservation result and existing operation if applicable
 
-        alt Registration successful
-            Vehicle Registration Manager->Vehicle Registration Manager: Generate authorized download URL
-            Vehicle Registration Manager-->API: Batch ID and download URL
-            API-->Fleet Administrator: Registration successful
+        alt Reservation outcome unavailable
 
-            Fleet Administrator->Protected Credential Packages S3: Download credential package
-            Protected Credential Packages S3-->Fleet Administrator: Encrypted manufacturing package
-            Fleet Administrator->Manufacturer: Secure credential handover
-        else Registration failed
-            Vehicle Registration Manager->Operations DB: Record failure and recovery status
-            Vehicle Registration Manager-->API: Registration unsuccessful
-            API-->Fleet Administrator: Error response
+            Vehicle Registration Manager-->API: Retry using the same idempotency key
+            API-->Fleet Administrator: 503 Service Unavailable
+
+        else Conflicting administrator or request hash
+
+            Vehicle Registration Manager->Audit Event Recorder: Record idempotency conflict
+            Vehicle Registration Manager-->API: IDEMPOTENCY_CONFLICT
+            API-->Fleet Administrator: 409 Conflict
+
+        else Existing matching operation
+
+            alt Operation PROCESSING or RECOVERING
+
+                Vehicle Registration Manager-->API: Operation ID and current status
+                API-->Fleet Administrator: 202 Accepted
+
+            else Operation FAILED
+
+                Vehicle Registration Manager-->API: Return recorded failure
+                API-->Fleet Administrator: Error response
+
+            else Operation COMPLETED
+
+                Vehicle Registration Manager->ManufacturingRegistry DB: Retrieve registered batch and credential package reference
+                ManufacturingRegistry DB-->Vehicle Registration Manager: Batch record and package expiration
+
+                alt Credential package expired
+
+                    Vehicle Registration Manager-->API: Registration result without download URL
+                    API-->Fleet Administrator: 200 OK
+
+                else Credential package available
+
+                    Vehicle Registration Manager->Vehicle Registration Manager: Generate new authorized download URL
+
+                    alt URL generation successful
+
+                        Vehicle Registration Manager-->API: Registration result and download URL
+                        API-->Fleet Administrator: 200 OK
+
+                    else Temporary URL generation failure
+
+                        Vehicle Registration Manager-->API: Retry using same idempotency key
+                        API-->Fleet Administrator: 503 Service Unavailable
+
+                    end
+                end
+            end
+
+        else New registration operation
+
+            Vehicle Registration Manager->Vehicles DB: Check existing VINs
+            Vehicles DB-->Vehicle Registration Manager: Validation result
+
+            alt Duplicate VIN detected
+
+                Vehicle Registration Manager->Operations DB: Mark FAILED with DUPLICATE_VIN and record audit outbox event
+                Vehicle Registration Manager-->API: DUPLICATE_VIN
+                API-->Fleet Administrator: 409 Conflict
+
+            else All VINs are new
+
+                Vehicle Registration Manager->Claim Manager: Resolve eligible provisioning group
+                Claim Manager->ManufacturingRegistry DB: Find eligible group
+                ManufacturingRegistry DB-->Claim Manager: Group search result
+
+                opt No eligible provisioning group
+
+                    Claim Manager->Claim Manager: Create group and claim credentials (SD-002)
+
+                end
+
+                Claim Manager-->Vehicle Registration Manager: Group ID, credential reference and provisioning deadline or failure
+
+                alt No eligible group available after permitted retries
+
+                    Vehicle Registration Manager->Operations DB: Mark FAILED and record audit outbox event
+                    Vehicle Registration Manager-->API: PROVISIONING_GROUP_UNAVAILABLE
+                    API-->Fleet Administrator: Registration failure
+
+                else Provisioning group assigned
+
+                    Vehicle Registration Manager->Vehicle Registration Manager: Allocate unique batch ID
+                    Vehicle Registration Manager->Vehicle Registration Manager: Derive vehicle cohort from brand, model, country group and production period
+
+                    loop For each VIN
+
+                        Vehicle Registration Manager->Vehicle Registration Manager: Generate unique secure enrollment token
+                        Vehicle Registration Manager->Vehicle Registration Manager: Calculate SHA-256 token hash
+                        Vehicle Registration Manager->Vehicle Registration Manager: Prepare PENDING vehicle record
+                        Vehicle Registration Manager->Vehicle Registration Manager: Prepare INITIAL and AVAILABLE enrollment authorization
+                        Vehicle Registration Manager->Vehicle Registration Manager: Set authorization expiry to provisioning deadline
+
+                    end
+
+                    Vehicle Registration Manager->Vehicle Registration Manager: Calculate package expiration using configured retention
+                    Vehicle Registration Manager->Vehicle Registration Manager: Prepare manufacturing credential package
+
+                    Vehicle Registration Manager->Operations DB: Persist staged_package_key before upload
+                    Operations DB-->Vehicle Registration Manager: Persistence result
+
+                    opt Staged package key successfully recorded
+
+                        Vehicle Registration Manager->Protected Credential Packages S3: Upload protected manufacturing credential package
+                        Protected Credential Packages S3-->Vehicle Registration Manager: Storage result
+
+                        opt Package successfully stored
+
+                            group Single atomic database transaction
+
+                                Vehicle Registration Manager->DynamoDB Transaction: Submit conditional registration transaction
+
+                                DynamoDB Transaction->ManufacturingRegistry DB: Conditionally create unique batch record with package reference and expiration
+                                DynamoDB Transaction->ManufacturingRegistry DB: Conditionally reserve provisioning group capacity
+
+                                DynamoDB Transaction->Vehicles DB: Conditionally create PENDING vehicle records linked to batch and group
+
+                                DynamoDB Transaction->EnrollmentAuthorizations DB: Create initial authorizations with token hashes and expiration
+
+                                DynamoDB Transaction->Operations DB: Mark operation COMPLETED and record audit outbox event
+
+                                DynamoDB Transaction-->Vehicle Registration Manager: Transaction outcome
+
+                            end
+                        end
+                    end
+
+                    alt Registration transaction confirmed successful
+
+                        Vehicle Registration Manager->Vehicle Registration Manager: Generate authorized download URL bounded by package expiration
+
+                        alt URL generation successful
+
+                            Vehicle Registration Manager-->API: Operation ID, batch ID, group ID, vehicle count, status and download information
+                            API-->Fleet Administrator: 201 Created
+
+                        else URL generation failed
+
+                            Vehicle Registration Manager->Audit Event Recorder: Record credential delivery failure
+                            Vehicle Registration Manager->Vehicle Registration Manager: Preserve COMPLETED operation status
+                            Vehicle Registration Manager-->API: Retry using same idempotency key
+                            API-->Fleet Administrator: 503 Service Unavailable
+
+                        end
+
+                    else Transaction outcome not confirmed
+
+                        Vehicle Registration Manager->Operations DB: Reconcile operation state and conditionally mark RECOVERING if not completed
+                        Vehicle Registration Manager->Vehicle Registration Manager: Initiate transaction outcome reconciliation
+                        Vehicle Registration Manager-->API: Registration outcome not yet confirmed
+                        API-->Fleet Administrator: 503 Service Unavailable
+
+                    else Confirmed no commit and retry permitted
+
+                        Vehicle Registration Manager->Operations DB: Update attempts and status (RECOVERING if staged key exists, otherwise PROCESSING)
+
+                        Vehicle Registration Manager->Vehicle Registration Manager: Schedule retry using configured retry policy
+                        Vehicle Registration Manager-->API: Operation ID and current status
+                        API-->Fleet Administrator: 202 Accepted
+
+                    else Confirmed no commit and terminal failure
+
+                        Vehicle Registration Manager->Operations DB: Mark FAILED with error code and record audit outbox event
+
+                        opt Staged package key exists
+
+                            Vehicle Registration Manager->Vehicle Registration Manager: Schedule failed package cleanup using configured retention
+
+                        end
+
+                        Vehicle Registration Manager-->API: Registration failure
+                        API-->Fleet Administrator: Error response
+
+                    end
+                end
+            end
         end
     end
-else Invalid or conflicting request
-    Vehicle Registration Manager-->API: Request rejected
-    API-->Fleet Administrator: Error response
+end
+
+opt Response includes an authorized download URL
+
+    Fleet Administrator->Protected Credential Packages S3: Download credential package using temporary URL
+    Protected Credential Packages S3-->Fleet Administrator: Manufacturing credential package
+    Fleet Administrator->Manufacturer: Secure credential handover
+
 end

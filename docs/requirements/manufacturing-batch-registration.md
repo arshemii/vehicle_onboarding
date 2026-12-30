@@ -21,6 +21,7 @@
 - Define how the Claim Manager calculates the deadline in Process 2
 - The Claim Manager shall provide the provisioning deadline of the assigned provisioning group.
 - The manufacturing batch registration function shall use this deadline as the initial enrollment authorization expiration date.
+- The current design handles package expiration, but it does not provide a recovery mechanism for an administrator who still needs the credentials (In todo list, we have it by adding a new API end). Process 2 will cover
 
 **Labels:**
 - CinD:  Covered in design
@@ -91,6 +92,8 @@ The manufacturing batch registration function shall prepare the credentials requ
 - **MBR-L2-005-03:** [CinD: Sequence Diagram] The manufacturing batch registration function shall assign an expiration date to each enrollment authorization.
 - **MBR-L2-005-04:** [CinD: Sequence Diagram] The manufacturing batch registration function shall store the manufacturing credential package in protected storage.
 - **MBR-L2-005-05:** [CinD: Sequence Diagram] The manufacturing batch registration function shall provide authorized access to the credential package only after successful registration.
+- **MBR-L2-005-06:** The manufacturing batch registration function shall preserve the registration result after expiration of the manufacturing credential package.
+- **MBR-L2-005-07:** The manufacturing batch registration function shall inform the requesting administrator when the manufacturing credential package is no longer available.
 
 ## 6. Operation Tracking and Recovery
 

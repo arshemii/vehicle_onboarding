@@ -47,9 +47,6 @@ paths:
         "201":
           description: >
             Result of a previously completed registration request.
-            A new download URL shall be provided if the credential
-            package is still available. Otherwise, the registration
-            result shall be returned without a download URL.
           content:
             application/json:
               schema:
@@ -61,7 +58,11 @@ paths:
                     - credential_package_expires_at
 
         "200":
-          description: Result of a previously completed registration request.
+          description:
+            Result of a previously completed registration request.
+            A new download URL shall be provided if the credential
+            package is still available. Otherwise, the registration
+            result shall be returned without a download URL.
           content:
             application/json:
               schema:

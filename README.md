@@ -53,7 +53,8 @@ The project is aimed to improve my knowledge of connected vehicle systems engine
 | 13 | Seperation of vehicle and certificate lifecylce | |
 | 14 | Should I use custom UUID or ops ID? | |
 | 15 | Define all the roles to interacts with backend | |
-| 16 | Change the screenshot of sequence diagram process 1 - code is updated | |
+| 16 | Change the screenshot of sequence diagram process 1 - code is updated | Done |
+| 17 | New API for step 26 and 27 in sequence diagram: POST /batches/{batch_id}/credential-package/reissue | |
 
 
 ## references:
